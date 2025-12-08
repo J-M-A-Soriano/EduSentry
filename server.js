@@ -1,36 +1,37 @@
+// 1. Load environment variables (If you installed dotenv)
+require('dotenv').config(); 
+
+// 2. Load libraries (ONLY ONCE)
 const express = require('express');
-const mysql = require('mysql2');
+const mysql = require('mysql2'); // <--- Ensure this line appears only once!
 const cors = require('cors');
 const bodyParser = require('body-parser');
 
 const app = express();
-// Use Render's port or fallback to 3000
 const PORT = process.env.PORT || 3000;
 
 // --- MIDDLEWARE ---
-app.use(cors()); // Allow frontend to talk to backend
+app.use(cors());
 app.use(bodyParser.json());
-app.use(express.static(__dirname)); // Serve static files (HTML, CSS, JS)
+app.use(express.static(__dirname)); 
 
 // --- DATABASE CONNECTION ---
-// Update these credentials to match your MySQL setup
-const db = mysql.createConnection({
+const db = mysql.createPool({ // <--- Changed from createConnection to createPool
     host: process.env.DB_HOST,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    port: process.env.DB_PORT || 3306,
-    // Add this line for better cloud stability
-    enableKeepAlive: true
-});
-
-db.connect((err) => {
-    if (err) {
-        console.error('Database connection failed:', err);
-    } else {
-        console.log('Connected to MySQL Database: SchoolSystem');
+    port: process.env.DB_PORT || 4000,
+    waitForConnections: true, // <--- Add this
+    connectionLimit: 10,      // <--- Add this
+    queueLimit: 0,            // <--- Add this
+    ssl: {
+        minVersion: 'TLSv1.2',
+        rejectUnauthorized: false
     }
 });
+
+
 
 // ==================================================================
 // API ENDPOINTS
@@ -60,7 +61,12 @@ app.post('/api/register', (req, res) => {
     const query = 'INSERT INTO Users (username, email, password_hash) VALUES (?, ?, ?)';
     
     db.query(query, [username, email, password], (err, result) => {
-        if (err) return res.status(500).json({ error: "Registration failed or Username taken" });
+        if (err) {
+            // ADD THIS LINE to see the error in Render Dashboard -> Logs
+            console.error("Database Error:", err.message); 
+            
+            return res.status(500).json({ error: "Registration failed: " + err.message });
+        }
         res.json({ success: true, message: "User registered" });
     });
 });
@@ -239,6 +245,35 @@ app.post('/api/add-new-staff', (req, res) => {
             if (err) return res.status(500).json({ error: err.message });
             res.json({ success: true, message: "New Staff Profile Created!" });
         });
+    });
+});
+
+// --- NEW: DIRECTORY ENDPOINTS ---
+
+// 13. GET ALL STUDENTS (With Average Grade)
+app.get('/api/all-students', (req, res) => {
+    // This query joins students with grades and calculates the average
+    // CAST(grade_value AS UNSIGNED) ensures we treat "90" as a number, not a string
+    const query = `
+        SELECT s.student_id, s.full_name, s.program, 
+        AVG(CAST(sg.grade_value AS UNSIGNED)) as average_grade 
+        FROM Students s 
+        LEFT JOIN StudentGrades sg ON s.student_id = sg.student_id 
+        GROUP BY s.student_id
+    `;
+    
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// 14. GET ALL STAFF
+app.get('/api/all-staff', (req, res) => {
+    const query = 'SELECT * FROM Staff';
+    db.query(query, (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
     });
 });
 

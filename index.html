@@ -126,139 +126,175 @@
             </header>
 
             <div class="content-grid">
-                <div class="data-column">
-                    <div class="card data-card">
-                        <div class="card-header">
-                            <h3 id="topCardTitle"><i class="fa-solid fa-list-check"></i> Records</h3>
-                        </div>
-                        <div class="table-responsive">
-                            <table id="mainTable">
-                                <thead id="mainTableHeader">
-                                    <tr><th>Subject/Task</th><th>Status/Grade</th><th>Action</th></tr>
-                                </thead>
-                                <tbody id="mainTableBody">
-                                    <tr><td colspan="3" class="empty-state">No records loaded</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+    <div class="data-column">
+        <div class="card data-card">
+            <div class="card-header">
+                <h3 id="topCardTitle"><i class="fa-solid fa-list-check"></i> Records</h3>
+            </div>
+            <div class="table-responsive">
+                <table id="mainTable">
+                    <thead id="mainTableHeader">
+                        <tr><th>Subject/Task</th><th>Status/Grade</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="mainTableBody">
+                        <tr><td colspan="3" class="empty-state">No records loaded</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-                    <div class="card data-card">
-                        <div class="card-header">
-                            <h3><i class="fa-solid fa-calendar-check"></i> Attendance History</h3>
-                        </div>
-                        <div class="table-responsive">
-                            <table id="attendanceTable">
-                                <thead>
-                                    <tr><th>Date</th><th>Status</th></tr>
-                                </thead>
-                                <tbody id="attendanceBody">
-                                    <tr><td colspan="2" class="empty-state">No attendance records</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+        <div class="card data-card">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-calendar-check"></i> Attendance History</h3>
+            </div>
+            <div class="table-responsive">
+                <table id="attendanceTable">
+                    <thead>
+                        <tr><th>Date</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="attendanceBody">
+                        <tr><td colspan="2" class="empty-state">No attendance records</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-                <div id="admin-panel" class="admin-panel hidden">
-                    <div class="admin-header">
-                        <h3><i class="fa-solid fa-shield-halved"></i> Admin Control</h3>
-                    </div>
+   <div id="admin-panel" class="admin-panel hidden">
+    <div class="admin-header">
+        <h3><i class="fa-solid fa-shield-halved"></i> Admin Control</h3>
+    </div>
+    
+    <div class="admin-tabs">
+        <button class="tab-btn active" onclick="showAdminTab('student')">Student Management</button>
+        <button class="tab-btn" onclick="showAdminTab('staff')">Staff Management</button>
+    </div>
 
-                    <div class="admin-tabs">
-                        <button class="tab-btn active" onclick="showAdminTab('student')">Student</button>
-                        <button class="tab-btn" onclick="showAdminTab('staff')">Staff</button>
-                    </div>
+    <div class="scrollable-forms">
+        
+        <div id="admin-student-forms">
+            
+            <div class="form-card create-card">
+                <h4><i class="fa-solid fa-plus-circle"></i> New Student</h4>
+                <input type="number" id="newStudentId" placeholder="ID (e.g., 2023001)">
+                <input type="text" id="newStudentName" placeholder="Full Name">
+                <input type="text" id="newStudentProgram" placeholder="Program (e.g., BSIT)">
+                <button class="action-btn small-btn" onclick="adminCreateStudent()">Create Profile</button>
+            </div>
 
-                    <div class="scrollable-forms">
-                        <div id="admin-student-forms">
-                            <div class="form-card create-card">
-                                <h4><i class="fa-solid fa-plus-circle"></i> New Student</h4>
-                                <input type="number" id="newStudentId" placeholder="ID">
-                                <input type="text" id="newStudentName" placeholder="Full Name">
-                                <input type="text" id="newStudentProgram" placeholder="Program">
-                                <button class="action-btn small-btn" onclick="adminCreateStudent()">Create</button>
-                            </div>
-
-                            <div class="form-card">
-                                <h4>Add Grade</h4>
-                                <input type="text" id="adminStudentId" placeholder="Student ID">
-                                <div class="row">
-                                    <input type="text" id="adminCourse" placeholder="Course">
-                                    <input type="text" id="adminGrade" placeholder="Grade">
-                                </div>
-                                <button class="action-btn small-btn" onclick="adminAddGrade()">Submit</button>
-                            </div>
-
-                            <div class="form-card">
-                                <h4>Attendance</h4>
-                                <input type="text" id="adminAttStudentId" placeholder="Student ID">
-                                <div class="row">
-                                    <input type="date" id="adminAttDate">
-                                    <select id="adminAttStatus">
-                                        <option value="Present">Present</option>
-                                        <option value="Absent">Absent</option>
-                                        <option value="Late">Late</option>
-                                    </select>
-                                </div>
-                                <button class="action-btn small-btn" onclick="adminAddStudentAttendance()">Mark</button>
-                            </div>
-
-                            <div class="form-card danger-zone">
-                                <h4><i class="fa-solid fa-trash"></i> Delete Student</h4>
-                                <input type="number" id="deleteStudentId" placeholder="Enter ID">
-                                <button class="action-btn danger-btn" onclick="adminDeleteStudent()">Delete</button>
-                            </div>
-                        </div>
-
-                        <div id="admin-staff-forms" class="hidden">
-                            <div class="form-card create-card">
-                                <h4><i class="fa-solid fa-plus-circle"></i> New Staff</h4>
-                                <input type="number" id="newStaffId" placeholder="ID">
-                                <input type="text" id="newStaffName" placeholder="Full Name">
-                                <input type="text" id="newStaffDept" placeholder="Department">
-                                <button class="action-btn small-btn" onclick="adminCreateStaff()">Create</button>
-                            </div>
-
-                            <div class="form-card">
-                                <h4>Assign Task</h4>
-                                <input type="text" id="adminStaffId" placeholder="Staff ID">
-                                <div class="row">
-                                    <input type="text" id="adminTask" placeholder="Task Name">
-                                    <select id="adminTaskStatus">
-                                        <option value="Pending">Pending</option>
-                                        <option value="In Progress">In Progress</option>
-                                        <option value="Completed">Completed</option>
-                                    </select>
-                                </div>
-                                <button class="action-btn small-btn" onclick="adminAddTask()">Assign</button>
-                            </div>
-
-                            <div class="form-card">
-                                <h4>Attendance</h4>
-                                <input type="text" id="adminAttStaffId" placeholder="Staff ID">
-                                <div class="row">
-                                    <input type="date" id="adminStaffAttDate">
-                                    <select id="adminStaffAttStatus">
-                                        <option value="Present">Present</option>
-                                        <option value="Absent">Absent</option>
-                                        <option value="On Leave">Leave</option>
-                                    </select>
-                                </div>
-                                <button class="action-btn small-btn" onclick="adminAddStaffAttendance()">Mark</button>
-                            </div>
-
-                            <div class="form-card danger-zone">
-                                <h4><i class="fa-solid fa-trash"></i> Delete Staff</h4>
-                                <input type="number" id="deleteStaffId" placeholder="Enter ID">
-                                <button class="action-btn danger-btn" onclick="adminDeleteStaff()">Delete</button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <p id="admin-msg" class="status-msg"></p>
+            <div class="form-card">
+                <h4><i class="fa-solid fa-graduation-cap"></i> Add Grade</h4>
+                <input type="number" id="adminStudentId" placeholder="Student ID">
+                <input type="text" id="adminCourse" placeholder="Course Name">
+                <div class="row">
+                    <input type="number" id="adminGrade" placeholder="Grade (0-100)">
+                    <button class="action-btn small-btn" onclick="adminAddGrade()">Add</button>
                 </div>
             </div>
+
+            <div class="form-card">
+                <h4><i class="fa-solid fa-calendar"></i> Mark Attendance</h4>
+                <input type="number" id="adminAttStudentId" placeholder="Student ID">
+                <input type="date" id="adminAttDate">
+                <div class="row">
+                    <select id="adminAttStatus">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Late">Late</option>
+                    </select>
+                    <button class="action-btn small-btn" onclick="adminAddStudentAttendance()">Mark</button>
+                </div>
+            </div>
+
+            <div class="form-card danger-zone">
+                <h4><i class="fa-solid fa-trash-can"></i> Delete Student</h4>
+                <div class="row">
+                    <input type="number" id="deleteStudentId" placeholder="Student ID to Delete">
+                    <button class="danger-btn" onclick="adminDeleteStudent()">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="admin-staff-forms" class="hidden">
+            
+            <div class="form-card create-card">
+                <h4><i class="fa-solid fa-plus-circle"></i> New Staff</h4>
+                <input type="number" id="newStaffId" placeholder="ID (e.g., 1001)">
+                <input type="text" id="newStaffName" placeholder="Full Name">
+                <input type="text" id="newStaffDept" placeholder="Department">
+                <button class="action-btn small-btn" onclick="adminCreateStaff()">Create Profile</button>
+            </div>
+
+            <div class="form-card">
+                <h4><i class="fa-solid fa-list-check"></i> Assign Task</h4>
+                <input type="number" id="adminStaffId" placeholder="Staff ID">
+                <input type="text" id="adminTask" placeholder="Task Description">
+                <div class="row">
+                    <select id="adminTaskStatus">
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                    <button class="action-btn small-btn" onclick="adminAddTask()">Assign</button>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h4><i class="fa-solid fa-calendar"></i> Mark Attendance</h4>
+                <input type="number" id="adminAttStaffId" placeholder="Staff ID">
+                <input type="date" id="adminStaffAttDate">
+                <div class="row">
+                    <select id="adminStaffAttStatus">
+                        <option value="Present">Present</option>
+                        <option value="Absent">Absent</option>
+                    </select>
+                    <button class="action-btn small-btn" onclick="adminAddStaffAttendance()">Mark</button>
+                </div>
+            </div>
+
+            <div class="form-card danger-zone">
+                <h4><i class="fa-solid fa-trash-can"></i> Delete Staff</h4>
+                <div class="row">
+                    <input type="number" id="deleteStaffId" placeholder="Staff ID to Delete">
+                    <button class="danger-btn" onclick="adminDeleteStaff()">Delete</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <p id="admin-msg" class="status-msg"></p>
+</div>
+
+    <div id="directory-panel" class="directory-column hidden">
+        
+        <div class="card directory-card">
+            <div class="card-header dir-header">
+                <h3><i class="fa-solid fa-users"></i> Students</h3>
+                <select id="studentSort" onchange="sortStudents()">
+                    <option value="alpha">A-Z</option>
+                    <option value="grade">Highest Grade</option>
+                </select>
+            </div>
+            <div class="directory-list" id="studentListContainer">
+                <div class="loader">Loading...</div>
+            </div>
+        </div>
+
+        <div class="card directory-card">
+            <div class="card-header dir-header">
+                <h3><i class="fa-solid fa-user-tie"></i> Staff</h3>
+                <select id="staffSort" onchange="sortStaff()">
+                    <option value="alpha">A-Z</option>
+                    <option value="dept">Department</option>
+                </select>
+            </div>
+            <div class="directory-list" id="staffListContainer">
+                <div class="loader">Loading...</div>
+            </div>
+        </div>
+
+    </div>
+</div>
         </main>
     </div>
 

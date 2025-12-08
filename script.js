@@ -43,6 +43,23 @@ function addEnterListener(inputId, actionFunction) {
 }
 
 // ==========================================
+// 0. MOBILE RESPONSIVENESS LOGIC (ADDED)
+// ==========================================
+
+function toggleMobileSidebar() {
+    const sidebar = document.getElementById('mainSidebar');
+    const overlay = document.getElementById('mobile-overlay');
+
+    if (sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+        overlay.classList.add('hidden');
+    } else {
+        sidebar.classList.add('active');
+        overlay.classList.remove('hidden');
+    }
+}
+
+// ==========================================
 // 1. AUTHENTICATION LOGIC
 // ==========================================
 
@@ -155,7 +172,11 @@ async function handleStudentSearch() {
 
     try {
         const studentData = await fetchStudentFromDatabase(id, progInput);
-        if (studentData) renderDashboard(studentData, "student");
+        if (studentData) {
+            renderDashboard(studentData, "student");
+            // ADDED: Auto close sidebar on mobile if search successful
+            if(window.innerWidth <= 768) toggleMobileSidebar();
+        }
     } catch (error) {
         alert(error.message);
         resetDashboard();
@@ -174,7 +195,11 @@ async function handleStaffSearch() {
 
     try {
         const staffData = await fetchStaffFromDatabase(id, deptInput);
-        if (staffData) renderDashboard(staffData, "staff");
+        if (staffData) {
+            renderDashboard(staffData, "staff");
+            // ADDED: Auto close sidebar on mobile if search successful
+            if(window.innerWidth <= 768) toggleMobileSidebar();
+        }
     } catch (error) {
         alert(error.message);
         resetDashboard();
@@ -645,10 +670,20 @@ document.addEventListener('keydown', (e) => {
             case 's': // Focus Student Search
                 e.preventDefault();
                 focusInput('studentIdInput');
+                // ADDED: Ensure sidebar is open on mobile
+                if(window.innerWidth <= 768) {
+                   document.getElementById('mainSidebar').classList.add('active');
+                   document.getElementById('mobile-overlay').classList.remove('hidden');
+                }
                 break;
             case 'e': // Focus Employee/Staff Search
                 e.preventDefault();
                 focusInput('staffIdInput');
+                // ADDED: Ensure sidebar is open on mobile
+                if(window.innerWidth <= 768) {
+                    document.getElementById('mainSidebar').classList.add('active');
+                    document.getElementById('mobile-overlay').classList.remove('hidden');
+                }
                 break;
             case '1': // Admin Tab: Student
                 e.preventDefault();

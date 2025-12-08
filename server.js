@@ -1,5 +1,14 @@
 // 1. Load environment variables (If you installed dotenv)
-require('dotenv').config(); 
+// REPLACE: require('dotenv').config();
+// WITH THIS:
+
+try {
+    require('dotenv').config();
+} catch (e) {
+    console.log('Dotenv not found. Using Render Environment Variables.');
+}
+
+// ... rest of your code
 
 // 2. Load libraries (ONLY ONCE)
 const express = require('express');
@@ -337,3 +346,4 @@ app.delete('/api/delete-staff', (req, res) => {
         });
     });
 });
+

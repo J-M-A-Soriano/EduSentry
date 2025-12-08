@@ -1,7 +1,14 @@
 // --- CONFIGURATION ---
-// Change this to true to use the server.js backend
 const USE_REAL_DATABASE = true;
 
+// Detect environment
+// If we are on localhost, use 'http://localhost:3000'
+// If we are on Render, use '' (relative path), so it uses the current domain automatically
+const API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'http://localhost:3000' 
+    : ''; // Leave empty if serving static files FROM the Node server, OR put your Render backend URL here (e.g., 'https://my-app.onrender.com')
+
+// ... existing code ...
 // --- GLOBAL STATE ---
 let currentUser = null;
 
@@ -65,28 +72,32 @@ async function handleLogin() {
 
     try {
         const user = await authenticateUser(userIn, passIn);
+        
         // SUCCESS
         currentUser = user;
         document.getElementById('currentUserDisplay').innerText = "Welcome, " + user.username;
         
-        // Hide Auth, Show Dashboard
         document.getElementById('auth-container').classList.add('hidden');
         document.getElementById('dashboard-container').classList.remove('hidden');
 
-        // CHECK IF ADMIN
-    const contentGrid = document.querySelector('.content-grid'); // Get the grid container
+        const contentGrid = document.querySelector('.content-grid');
+        const adminPanel = document.getElementById('admin-panel');
+        const dirPanel = document.getElementById('directory-panel');
 
-    if (user.username.toLowerCase() === 'admin') {
-        document.getElementById('admin-panel').classList.remove('hidden');
-        // Admin Mode: Use standard 2-column layout
-        contentGrid.classList.remove('full-width'); 
-    } else {
-        document.getElementById('admin-panel').classList.add('hidden');
-        // User Mode: Add class to force 1-column layout (Full Width)
-        contentGrid.classList.add('full-width'); 
-    }
+        if (user.username.toLowerCase() === 'admin') {
+            // Admin Mode
+            adminPanel.classList.remove('hidden');
+            dirPanel.classList.add('hidden');
+            contentGrid.classList.remove('full-width'); 
+        } else {
+            // User Mode
+            adminPanel.classList.add('hidden');
+            dirPanel.classList.remove('hidden');
+            contentGrid.classList.remove('full-width'); 
+            loadDirectories();
+        }
 
-    } catch (error) {
+    } catch (error) { // <--- THIS IS FIXED NOW
         msgBox.innerText = error.message;
     }
 }
@@ -564,7 +575,8 @@ async function adminAddStaffAttendance() {
 
 async function authenticateUser(username, password) {
     if (USE_REAL_DATABASE) {
-        const response = await fetch('/api/login', {
+        // CHANGE: Use backticks ` ` and add ${API_BASE_URL}
+        const response = await fetch(`${API_BASE_URL}/api/login`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ username, password })
@@ -572,14 +584,14 @@ async function authenticateUser(username, password) {
         if (!response.ok) throw new Error("Invalid Credentials");
         return await response.json();
     } else {
-        // Fallback for testing without DB
         return { username: username };
     }
 }
 
 async function registerUser(username, email, password) {
     if (USE_REAL_DATABASE) {
-        const response = await fetch('/api/register', {
+        // FIXED: Use backticks ` ` so ${API_BASE_URL} actually works
+        const response = await fetch(`${API_BASE_URL}/api/register`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({ username, email, password })
@@ -692,4 +704,126 @@ function binarySearch(sortedArray, targetName) {
         }
     }
     return null; // Not Found
+}
+
+// ==========================================
+// 6. DIRECTORY & SORTING LOGIC
+// ==========================================
+
+let globalStudentList = [];
+let globalStaffList = [];
+
+async function loadDirectories() {
+    try {
+        // Fetch Students
+        if(USE_REAL_DATABASE) {
+            const sRes = await fetch('/api/all-students');
+            globalStudentList = await sRes.json();
+            renderStudentList(globalStudentList);
+
+            // Fetch Staff
+            const stRes = await fetch('/api/all-staff');
+            globalStaffList = await stRes.json();
+            renderStaffList(globalStaffList);
+        }
+    } catch (e) {
+        console.error("Error loading directories:", e);
+    }
+}
+
+function renderStudentList(data) {
+    const container = document.getElementById('studentListContainer');
+    container.innerHTML = "";
+
+    if(!data || data.length === 0) {
+        container.innerHTML = "<div class='loader'>No students found</div>";
+        return;
+    }
+
+    data.forEach(s => {
+        // Calculate average grade display
+        let gradeDisplay = s.average_grade ? Math.round(s.average_grade) + "%" : "N/A";
+        
+        const html = `
+            <div class="dir-item" onclick="quickSearchStudent(${s.student_id}, '${s.program}')">
+                <div class="dir-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+                <div class="dir-info">
+                    <h4>${s.full_name}</h4>
+                    <p>ID: ${s.student_id} | ${s.program}</p>
+                </div>
+                <div class="grade-badge">${gradeDisplay}</div>
+            </div>
+        `;
+        container.innerHTML += html;
+    });
+}
+
+function renderStaffList(data) {
+    const container = document.getElementById('staffListContainer');
+    container.innerHTML = "";
+
+    if(!data || data.length === 0) {
+        container.innerHTML = "<div class='loader'>No staff found</div>";
+        return;
+    }
+
+    data.forEach(s => {
+        const html = `
+            <div class="dir-item" onclick="quickSearchStaff(${s.staff_id}, '${s.department}')">
+                <div class="dir-avatar" style="background:#f1f5f9; color:#475569"><i class="fa-solid fa-user-tie"></i></div>
+                <div class="dir-info">
+                    <h4>${s.full_name}</h4>
+                    <p>ID: ${s.staff_id}</p>
+                </div>
+                <div class="dept-badge">${s.department}</div>
+            </div>
+        `;
+        container.innerHTML += html;
+    });
+}
+
+// --- SORTING FUNCTIONS ---
+
+function sortStudents() {
+    const criteria = document.getElementById('studentSort').value;
+    let sorted = [...globalStudentList]; // Copy array
+
+    if (criteria === 'alpha') {
+        sorted.sort((a, b) => a.full_name.localeCompare(b.full_name));
+    } else if (criteria === 'grade') {
+        // Sort by average_grade descending (nulls last)
+        sorted.sort((a, b) => {
+            let gradeA = a.average_grade || 0;
+            let gradeB = b.average_grade || 0;
+            return gradeB - gradeA;
+        });
+    }
+
+    renderStudentList(sorted);
+}
+
+function sortStaff() {
+    const criteria = document.getElementById('staffSort').value;
+    let sorted = [...globalStaffList];
+
+    if (criteria === 'alpha') {
+        sorted.sort((a, b) => a.full_name.localeCompare(b.full_name));
+    } else if (criteria === 'dept') {
+        sorted.sort((a, b) => a.department.localeCompare(b.department));
+    }
+
+    renderStaffList(sorted);
+}
+
+// Helper: Click a list item to fill the search bar automatically
+function quickSearchStudent(id, program) {
+    document.getElementById('studentIdInput').value = id;
+    document.getElementById('programInput').value = program;
+    handleStudentSearch();
+}
+
+function quickSearchStaff(id, dept) {
+    document.getElementById('staffIdInput').value = id;
+    document.getElementById('deptInput').value = dept;
+    handleStaffSearch();
 }

@@ -6,7 +6,7 @@ const USE_REAL_DATABASE = true;
 // If we are on Render, use '' (relative path), so it uses the current domain automatically
 const API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
     ? 'http://localhost:3000' 
-    : ''; // Leave empty if serving static files FROM the Node server, OR put your Render backend URL here (e.g., 'https://my-app.onrender.com')
+    : 'https://edusentry-0jh6.onrender.com'; // Leave empty if serving static files FROM the Node server, OR put your Render backend URL here (e.g., 'https://my-app.onrender.com')
 
 // ... existing code ...
 // --- GLOBAL STATE ---

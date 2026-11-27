@@ -644,8 +644,15 @@ async function fetchStudentFromDatabase(id, program) {
 
 async function fetchStaffFromDatabase(id, department) {
     if (USE_REAL_DATABASE) {
-        const response = await fetch(`/api/staff?id=${id}&department=${department}`);
-        if (!response.ok) throw new Error("Staff not found");
+        const response = await fetch(
+            `${API_BASE_URL}/api/staff?id=${encodeURIComponent(id)}&department=${encodeURIComponent(department)}`
+        );
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(`Staff search failed (${response.status}): ${error}`);
+        }
+
         return await response.json();
     }
 }

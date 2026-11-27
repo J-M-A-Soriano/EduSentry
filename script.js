@@ -752,12 +752,12 @@ async function loadDirectories() {
     try {
         // Fetch Students
         if(USE_REAL_DATABASE) {
-            const sRes = await fetch('/api/all-students');
+            const sRes = await fetch(`${API_BASE_URL}/api/all-students`)
             globalStudentList = await sRes.json();
             renderStudentList(globalStudentList);
 
             // Fetch Staff
-            const stRes = await fetch('/api/all-staff');
+            const stRes = await fetch(`${API_BASE_URL}/api/all-staff`);
             globalStaffList = await stRes.json();
             renderStaffList(globalStaffList);
         }

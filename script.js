@@ -626,10 +626,18 @@ async function registerUser(username, email, password) {
     }
 }
 
+
 async function fetchStudentFromDatabase(id, program) {
     if (USE_REAL_DATABASE) {
-        const response = await fetch(`/api/student?id=${id}&program=${program}`);
-        if (!response.ok) throw new Error("Student not found");
+        const response = await fetch(
+            `${API_BASE_URL}/api/student?id=${encodeURIComponent(id)}&program=${encodeURIComponent(program)}`
+        );
+
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(`Student search failed (${response.status}): ${error}`);
+        }
+
         return await response.json();
     }
 }
